@@ -3,6 +3,7 @@ import AIChat from "./pages/AIChat";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
+import TrackSOS from "./pages/TrackSOS";
 import Dashboard from "./pages/Dashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -42,6 +43,15 @@ function App() {
         element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/track/:id"
+        element={
+          <ProtectedRoute>
+            <TrackSOS />
           </ProtectedRoute>
         }
       />

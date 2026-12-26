@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { SharingContext } from "../context/SharingContext";
 import LocationMap from "../components/LocationMap";
 import axios from "axios";
 import { API_URL } from "../config";
@@ -13,6 +14,9 @@ import ContactForm from "../components/ContactForm";
 import ContactList from "../components/ContactList";
 
 function Dashboard() {
+
+  const { startSharing } =
+    useContext(SharingContext);
 
   const [contacts, setContacts] =
     useState([]);
@@ -189,6 +193,7 @@ const handleSOS = () => {
         );
 
         setMessage(res.data.message);
+        startSharing(res.data.sos._id);
 
       } catch (err) {
 
@@ -278,7 +283,7 @@ SOS alerts, live tracking and emergency assistance are ready.
   <div className="feature-grid">
 
     <div className="feature-card">
-      <h3>📍 Live Location</h3>
+      <h3>📍 Your Location</h3>
       <LocationMap />
     </div>
 

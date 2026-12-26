@@ -68,7 +68,8 @@ export const sendSOSMail = (
   toEmail,
   userName,
   latitude,
-  longitude
+  longitude,
+  trackingLink
 ) => {
   const locationLink =
     `https://maps.google.com/?q=${latitude},${longitude}`;
@@ -85,12 +86,17 @@ export const sendSOSMail = (
       </p>
 
       <p>
-        <strong>Location when SOS was sent:</strong>
+        <a href="${trackingLink}">
+          <strong>Follow live location</strong>
+        </a>
+        (log in to SaveHer to see it)
       </p>
 
-      <a href="${locationLink}">
-        Open Location
-      </a>
+      <p>
+        <a href="${locationLink}">
+          Open the location where SOS was sent
+        </a>
+      </p>
 
       <br><br>
 

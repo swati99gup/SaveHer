@@ -1,6 +1,7 @@
 import { useNavigate, Link } from "react-router-dom";
 import { useContext, useState } from "react";
 import { ThemeContext } from "../context/ThemeContext";
+import { SharingContext } from "../context/SharingContext";
 import { clearNotificationToken } from "../services/notification";
 
 function Navbar() {
@@ -10,7 +11,11 @@ function Navbar() {
   const { darkMode, setDarkMode } =
     useContext(ThemeContext);
 
+  const { leaveSharing } =
+    useContext(SharingContext);
+
   const handleLogout = () => {
+    leaveSharing();
     clearNotificationToken();
     localStorage.removeItem("token");
     navigate("/");
@@ -61,6 +66,8 @@ function Navbar() {
   {/* Mobile Hamburger */}
   <button
     className="menu-btn"
+    aria-label="Menu"
+    aria-expanded={menuOpen}
     onClick={() =>
       setMenuOpen(!menuOpen)
     }
@@ -75,6 +82,7 @@ function Navbar() {
       <Link
         to="/dashboard"
         className="mobile-link"
+        onClick={() => setMenuOpen(false)}
       >
         🏠 Dashboard
       </Link>
@@ -82,6 +90,7 @@ function Navbar() {
       <Link
         to="/ai"
         className="mobile-link"
+        onClick={() => setMenuOpen(false)}
       >
         🤖 AI Assistant
       </Link>

@@ -691,3 +691,222 @@ body {
 .motion-container p{
   margin-top:8px;
 }
+.sharing-bar{
+  position:sticky;
+  top:0;
+  z-index:2000;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+
+  padding:12px 20px;
+
+  background:#b91c1c;
+  color:#ffffff;
+}
+
+.sharing-bar button{
+  flex-shrink:0;
+  padding:12px 20px;
+  border:none;
+  border-radius:12px;
+  background:#ffffff;
+  color:#b91c1c;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.track-page{
+  max-width:800px;
+  margin:0 auto;
+  padding:20px;
+
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+
+  color:var(--text);
+}
+
+.track-link{
+  color:#ec4899;
+  font-weight:600;
+}
+
+/* Phone layout and shared fixes */
+
+.logo,
+.nav-link{
+  white-space:nowrap;
+}
+
+/* The general button rule makes every button full width */
+.menu-btn,
+.logout-btn,
+.sharing-bar button{
+  width:auto;
+  white-space:nowrap;
+}
+
+.logout-btn{
+  min-height:44px;
+}
+
+.menu-btn{
+  min-width:44px;
+  min-height:44px;
+  color:var(--navbar-text);
+}
+
+.auth-text-btn{
+  width:auto;
+  min-height:44px;
+}
+
+.sharing-bar > div{
+  min-width:0;
+}
+
+.stats-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.stat-card{
+  padding:18px 12px;
+  border-radius:18px;
+  background:var(--card);
+  color:var(--text);
+  text-align:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+
+.stat-card p{
+  margin-top:5px;
+  color:var(--secondary);
+}
+
+/* Lets long names and emails wrap inside their box */
+.contact-form-card,
+.contact-list-card,
+.contact-item > div{
+  min-width:0;
+}
+
+.contact-name,
+.contact-email,
+.auth-subtitle{
+  overflow-wrap:anywhere;
+}
+
+.contact-empty{
+  color:var(--secondary);
+}
+
+.delete-btn{
+  min-height:44px;
+}
+
+.live-map{
+  width:100%;
+  height:400px;
+  border-radius:10px;
+  /* Keeps the map's buttons underneath the menu */
+  isolation:isolate;
+}
+
+@media (max-width:768px){
+
+  .navbar{
+    height:60px;
+    padding:0 15px;
+  }
+
+  .logo{
+    font-size:24px;
+  }
+
+  .mobile-menu{
+    top:60px;
+    padding:10px 15px 20px;
+    gap:10px;
+  }
+
+  .mobile-link{
+    padding:12px 0;
+  }
+
+  .mobile-button{
+    min-height:48px;
+    font-size:16px;
+  }
+
+  .sharing-bar{
+    padding:10px 15px;
+    gap:12px;
+    font-size:14px;
+  }
+
+  .welcome-card{
+    padding:18px;
+    margin-bottom:15px;
+  }
+
+  .welcome-card h2{
+    font-size:24px;
+  }
+
+  .sos-btn{
+    width:170px;
+    height:170px;
+    font-size:40px;
+  }
+
+  .feature-grid{
+    gap:0;
+  }
+
+  .shake-status{
+    padding:10px 0 20px;
+  }
+
+  .live-map{
+    height:300px;
+  }
+
+  .contacts-grid{
+    margin-top:0;
+  }
+
+  /* No scrolling box inside the scrolling page */
+  .contact-list-card{
+    max-height:none;
+    overflow:visible;
+  }
+
+  .contact-form-box,
+  .contact-list-box{
+    padding:18px;
+  }
+
+  .auth-page{
+    min-height:100dvh;
+    padding:15px;
+  }
+
+  .auth-card{
+    padding:25px 20px;
+  }
+
+  .track-page{
+    padding:15px;
+  }
+
+  .track-page h1{
+    font-size:24px;
+  }
+}

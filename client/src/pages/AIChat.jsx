@@ -82,7 +82,7 @@ const token=localStorage.getItem("token");
 
       <div style={styles.container}>
 
-        <h1>
+        <h1 style={styles.title}>
           AI Safety Assistant 🤖
         </h1>
 
@@ -201,12 +201,16 @@ const styles = {
 
     gap: "20px",
 
-    marginTop: "40px",
-
-    padding: "20px"
+    padding: "24px 15px"
   },
+
+  title: {
+    textAlign: "center",
+    fontSize: "clamp(24px, 6vw, 32px)"
+  },
+
 textarea: {
-  width: "80%",
+  width: "100%",
   maxWidth: "700px",
   minHeight: "180px",
   padding: "18px",
@@ -222,13 +226,15 @@ textarea: {
 },
 
  historyBox: {
-  width: "80%",
-  maxWidth: "600px"
+  width: "100%",
+  maxWidth: "700px",
+  overflowWrap: "anywhere"
 },
 
  replyBox: {
-  width: "80%",
-  maxWidth: "600px",
+  width: "100%",
+  maxWidth: "700px",
+  overflowWrap: "anywhere",
   background: "#1f2937",
   color: "#ffffff",
   padding: "20px",
@@ -238,6 +244,8 @@ textarea: {
   buttonContainer: {
   display: "flex",
   gap: "12px",
+  width: "100%",
+  maxWidth: "400px",
 },
 
 button: {

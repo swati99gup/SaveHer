@@ -7,6 +7,7 @@ import "./index.css";
 
 import { ThemeProvider }
 from "./context/ThemeContext";
+import { SharingProvider } from "./context/SharingContext";
 
 ReactDOM.createRoot(
   document.getElementById("root")
@@ -15,7 +16,9 @@ ReactDOM.createRoot(
   <BrowserRouter>
 
     <ThemeProvider>
-      <App />
+      <SharingProvider>
+        <App />
+      </SharingProvider>
     </ThemeProvider>
 
   </BrowserRouter>

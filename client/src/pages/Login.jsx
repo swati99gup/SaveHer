@@ -1,12 +1,13 @@
 import { useState } from "react";
 import axios from "axios";
 import { API_URL } from "../config";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import VerifyEmailForm from "../components/VerifyEmailForm";
 
 function Login() {
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -39,7 +40,9 @@ function Login() {
         res.data.token
       );
 
-      navigate("/dashboard");
+      navigate(
+        location.state?.from || "/dashboard"
+      );
 
     } catch (err) {
 

@@ -4,7 +4,7 @@ import fcmRoutes
 from "./routes/fcm.js";
 import http from "http";
 import aiRoutes from "./routes/ai.js";
-import { Server } from "socket.io";
+import { startTracking } from "./services/tracking.js";
 
 import express from "express";
 import mongoose from "mongoose";
@@ -14,14 +14,21 @@ import userRoutes from "./routes/user.js";
 import sosRoutes from "./routes/sos.js";
 import contactRoutes from "./routes/contact.js";
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://save-her.vercel.app"
+];
+
 const app = express();
+
+// Render sits in front of the server, so use the visitor's
+// address and not Render's when limiting login attempts
+app.set("trust proxy", 1);
 const server = http.createServer(app);
 
 app.use(
   cors({
-    origin: ["http://localhost:5173",
-      "https://save-her.vercel.app"
-    ],
+    origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: [
@@ -56,32 +63,8 @@ app.use(
   "/api/fcm",
   fcmRoutes
 );
-const io = new Server(server, {
+startTracking(server, allowedOrigins);
 
-  cors: {
-    origin: ["http://localhost:5173", 
-      "https://save-her.vercel.app"],
-    methods: ["GET", "POST"]
-  }
-});
-io.on("connection", (socket) => {
-
-  console.log(
-    "User Connected:",
-    socket.id
-  );
-
-  socket.on(
-    "disconnect",
-
-    () => {
-
-      console.log(
-        "User Disconnected"
-      );
-    }
-  );
-});
 const PORT = process.env.PORT || 5000;
 
 server.listen(PORT, () => {

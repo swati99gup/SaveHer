@@ -1,4 +1,5 @@
 import User, { findUserByEmail } from "../models/User.js";
+import { removeWatcher } from "../services/tracking.js";
 
 export const addContact =
 async (req, res) => {
@@ -139,6 +140,9 @@ export const deleteContact = async (
       );
 
     await user.save();
+
+    // They must not keep watching a live SOS
+    await removeWatcher(user._id, req.params.id);
 
     res.json({
       message: "Contact Deleted"

@@ -1,6 +1,7 @@
 import express from "express";
 import authMiddleware 
 from "../middleware/auth.js";
+import { aiLimiter } from "../middleware/rateLimit.js";
 import {
   getAIResponse,
   getChatHistory
@@ -13,6 +14,7 @@ const router =
 router.post(
   "/",
   authMiddleware,
+  aiLimiter,
   getAIResponse
 );
 router.get(

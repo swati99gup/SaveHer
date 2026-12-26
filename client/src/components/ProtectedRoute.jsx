@@ -1,11 +1,13 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { isLoggedIn } from "../services/session";
 
 function ProtectedRoute({ children }) {
 
-  const token = localStorage.getItem("token");
+  const { pathname } = useLocation();
 
-  if (!token) {
-    return <Navigate to="/" />;
+  if (!isLoggedIn()) {
+    // Login sends them back here, for example to an SOS link
+    return <Navigate to="/" replace state={{ from: pathname }} />;
   }
 
   return children;

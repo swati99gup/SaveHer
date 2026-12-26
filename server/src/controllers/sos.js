@@ -1,9 +1,16 @@
+import mongoose from "mongoose";
 import admin from "../config/firebaseAdmin.js";
 import User from "../models/User.js";
 import SOS from "../models/SOS.js";
 import { sendSOSMail } from "../services/emailService.js";
+import { isActive, closeRoom } from "../services/tracking.js";
 
-const sendPush = async (contact, userName, latitude, longitude) => {
+const SHARING_TIME = 2 * 60 * 60 * 1000; // 2 hours
+
+const CLIENT_URL =
+  process.env.CLIENT_URL || "https://save-her.vercel.app";
+
+const sendPush = async (contact, userName, latitude, longitude, trackingLink) => {
   if (!contact.fcmToken) return false;
 
   const locationLink =
@@ -14,11 +21,11 @@ const sendPush = async (contact, userName, latitude, longitude) => {
       token: contact.fcmToken,
       notification: {
         title: "🚨 SOS ALERT",
-        body: `${userName} may be in danger. Tap to see their location: ${locationLink}`
+        body: `${userName} may be in danger. Tap to follow them live. SOS sent from: ${locationLink}`
       },
-      // Opens the map when the notification is tapped
+      // Opens live tracking when the notification is tapped
       webpush: {
-        fcmOptions: { link: locationLink }
+        fcmOptions: { link: trackingLink }
       },
       data: {
         latitude: String(latitude),
@@ -35,9 +42,15 @@ const sendPush = async (contact, userName, latitude, longitude) => {
   }
 };
 
-const sendEmail = async (contact, userName, latitude, longitude) => {
+const sendEmail = async (contact, userName, latitude, longitude, trackingLink) => {
   try {
-    await sendSOSMail(contact.email, userName, latitude, longitude);
+    await sendSOSMail(
+      contact.email,
+      userName,
+      latitude,
+      longitude,
+      trackingLink
+    );
 
     console.log("✅ Email sent to:", contact.email);
     return true;
@@ -70,13 +83,29 @@ export const createSOS = async (req, res) => {
       });
     }
 
-    const sos = await SOS.create({
-      userId: user._id,
-      latitude,
-      longitude
-    });
-
     const contacts = user.emergencyContacts;
+    const now = Date.now();
+
+    const session = {
+      latitude,
+      longitude,
+      updatedAt: now,
+      expiresAt: now + SHARING_TIME,
+      active: contacts.length > 0,
+      contacts: contacts.map((contact) => contact._id)
+    };
+
+    // Pressing SOS again keeps the same link and room
+    const running = await SOS.findOneAndUpdate(
+      { userId: user._id, ...isActive() },
+      session,
+      { returnDocument: "after" }
+    );
+
+    const sos = running ??
+      await SOS.create({ userId: user._id, ...session });
+
+    const trackingLink = `${CLIENT_URL}/track/${sos._id}`;
 
     if (contacts.length === 0) {
       return res.status(400).json({
@@ -90,8 +119,8 @@ export const createSOS = async (req, res) => {
     const results = await Promise.all(
       contacts.map(async (contact) => {
         const sent = await Promise.all([
-          sendPush(contact, user.name, latitude, longitude),
-          sendEmail(contact, user.name, latitude, longitude)
+          sendPush(contact, user.name, latitude, longitude, trackingLink),
+          sendEmail(contact, user.name, latitude, longitude, trackingLink)
         ]);
 
         return sent.includes(true);
@@ -101,6 +130,11 @@ export const createSOS = async (req, res) => {
     const alerted = results.filter(Boolean).length;
 
     if (alerted === 0) {
+      // Nobody got the link. An earlier SOS may still be watched.
+      if (!running) {
+        await SOS.updateOne({ _id: sos._id }, { active: false });
+      }
+
       return res.status(502).json({
         success: false,
         message:
@@ -124,4 +158,33 @@ export const createSOS = async (req, res) => {
       message: "❌ SOS failed. Call emergency services if you are in danger."
     });
   }
+};
+
+// Lets the app carry on sharing after a page refresh
+export const getActiveSOS = async (req, res) => {
+  const sos = await SOS.findOne({
+    userId: req.user.id,
+    ...isActive()
+  });
+
+  res.json({ sosId: sos?._id ?? null });
+};
+
+export const stopSOS = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: "SOS not found" });
+  }
+
+  const sos = await SOS.findOneAndUpdate(
+    { _id: req.params.id, userId: req.user.id },
+    { active: false }
+  );
+
+  if (!sos) {
+    return res.status(404).json({ message: "SOS not found" });
+  }
+
+  closeRoom(sos._id);
+
+  res.json({ message: "Live location sharing stopped" });
 };

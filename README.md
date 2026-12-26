@@ -1,4 +1,4 @@
-# 🛡️ SaveMe – Safety Web Application
+# 🛡️ SaveHer – Safety Web Application
 
 > A full-stack MERN application designed to improve people safety by providing instant emergency assistance, real-time location sharing, and AI-powered support.
 
@@ -13,12 +13,12 @@ SaveHer is a women safety platform that enables users to quickly alert trusted c
 ## ✨ Features
 
 - 🚨 One-click SOS Button
-- 📍 Real-Time Live Location Sharing
+- 📍 Live Location Sharing with Emergency Contacts during an SOS (while the app is open)
 - 👥 Emergency Contact Management
 - 📳 Shake Detection to Trigger SOS
 - 🔔 Push Notifications
 - 🤖 AI Safety Assistant
-- 🔐 Secure User Authentication
+- 🔐 Secure Login with Email Verification and Password Reset
 - 📱 Responsive User Interface
 
 ---
@@ -31,18 +31,22 @@ SaveHer is a women safety platform that enables users to quickly alert trusted c
 - HTML5
 - CSS3
 - Axios
+- Socket.IO Client
 
 ### Backend
 - Node.js
 - Express.js
+- Socket.IO
 
 ### Database
 - MongoDB
 - Mongoose
 
 ### APIs & Services
-- Google Maps API
-- Firebase Cloud Messaging (FCM)
+- Leaflet and OpenStreetMap (maps)
+- Firebase Cloud Messaging (push notifications)
+- Brevo (SOS and verification emails)
+- Google Gemini (AI Safety Assistant)
 
 ---
 
@@ -65,6 +69,33 @@ SaveHer/
 
 ```bash
 git clone https://github.com/swati99gup/SaveHer.git
+```
+
+### Environment Variables
+
+Create `server/.env`:
+
+```
+MONGO_URI=
+JWT_SECRET=
+BREVO_API_KEY=
+GEMINI_API_KEY=
+FIREBASE_PROJECT_ID=
+FIREBASE_CLIENT_EMAIL=
+FIREBASE_PRIVATE_KEY=
+CLIENT_URL=http://localhost:5173
+```
+
+Create `client/.env`:
+
+```
+VITE_API_URL=http://localhost:5000
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
 ```
 
 ### Install Dependencies
@@ -93,7 +124,7 @@ npm run dev
 - 💬 WhatsApp & SMS Alerts
 - 🎤 Voice-Activated SOS
 - 🚓 Nearby Police & Hospital Locator
-- 👨‍👩‍👧 Guardian Live Tracking
+- 📱 Mobile App with Background Location Tracking
 
 ---
 

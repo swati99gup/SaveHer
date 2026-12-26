@@ -5,11 +5,17 @@ new mongoose.Schema({
 
   name: String,
 
-  email: String,
+  email: {
+    type: String,
+    unique: true
+  },
 
   phone: String,
 
   password: String,
+
+  // Logins from before this moment stop working
+  passwordChangedAt: Date,
 
   // false until a new user enters the code we email them.
   // Accounts made before this check don't have the field.

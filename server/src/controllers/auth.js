@@ -1,11 +1,12 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import User, { findUserByEmail } from "../models/User.js";
 import {
   issueCode,
   checkCode,
   useCode
 } from "../services/authCode.js";
+import { createToken } from "../services/session.js";
+import { disconnectUser } from "../services/tracking.js";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -18,12 +19,6 @@ const isEmail = (value) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 const isUnverified = (user) => user.emailVerified === false;
-
-const createToken = (user) =>
-  jwt.sign(
-    { id: user._id, name: user.name, email: user.email },
-    process.env.JWT_SECRET
-  );
 
 const serverError = (res, err) => {
   console.error("Auth error:", err.message);
@@ -96,6 +91,13 @@ export const signup = async (req, res) => {
     });
 
   } catch (err) {
+    // Two sign-ups with the same email at the same moment
+    if (err.code === 11000) {
+      return res.status(409).json({
+        message: "An account with this email already exists"
+      });
+    }
+
     return serverError(res, err);
   }
 };
@@ -256,10 +258,13 @@ export const resetPassword = async (req, res) => {
     // The code was sent to this address, so the email is verified too
     const updated = await useCode(user._id, "reset", code.trim(), {
       password: await bcrypt.hash(password, 10),
+      passwordChangedAt: new Date(),
       emailVerified: true
     });
 
     if (!updated) return invalidCode(res);
+
+    disconnectUser(updated._id);
 
     return res.json({
       message: "Password changed. You can log in now."

@@ -17,8 +17,8 @@ function SOSButton({
       </button>
 
       <p className="sos-description">
-        Tap to alert emergency contacts
-        with your live location.
+        Tap to alert your emergency contacts
+        and share your live location for 2 hours.
       </p>
 
       {message && (
