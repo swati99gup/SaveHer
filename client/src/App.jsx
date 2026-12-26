@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import AIChat from "./pages/AIChat";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import ForgotPassword from "./pages/ForgotPassword";
 import Dashboard from "./pages/Dashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -21,11 +22,20 @@ function App() {
         path="/signup"
         element={<Signup />}
       />
+
+      <Route
+        path="/forgot-password"
+        element={<ForgotPassword />}
+      />
 <Route
 
   path="/ai"
 
-  element={<AIChat />}
+  element={
+    <ProtectedRoute>
+      <AIChat />
+    </ProtectedRoute>
+  }
 />
       <Route
         path="/dashboard"

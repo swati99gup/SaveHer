@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import LocationMap from "../components/LocationMap";
 import axios from "axios";
+import { API_URL } from "../config";
 import {requestPermission}from "../services/notification";
 import ShakeDetector from "../components/ShakeDetector";
 import Navbar from "../components/Navbar";
@@ -20,6 +21,8 @@ const [loading, setLoading] =
 
 const [message, setMessage] =
   useState("");
+const [contactMessage, setContactMessage] =
+  useState("");
   const [motionLevel, setMotionLevel] =
   useState(0);
 
@@ -32,22 +35,13 @@ const [message, setMessage] =
   const token =
     localStorage.getItem("token");
 
-  useEffect(() => {
-
-  requestPermission();
-
-  if (token) {
-    fetchContacts();
-  }
-
-}, []);
   const fetchContacts = async () => {
 
     try {
 
       const res = await axios.get(
 
-        "https://saveher.onrender.com/api/contacts",
+        `${API_URL}/api/contacts`,
 
         {
           headers: {
@@ -61,8 +55,23 @@ const [message, setMessage] =
     } catch (err) {
 
       console.log(err);
+
+      setContactMessage(
+        "❌ Could not load your contacts"
+      );
     }
   };
+
+  useEffect(() => {
+
+    requestPermission();
+    // State only changes after the server replies
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchContacts();
+
+    // Only when the dashboard first opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleChange = (e) => {
 
@@ -77,11 +86,13 @@ const [message, setMessage] =
 
   const addContact = async () => {
 
+    setContactMessage("");
+
     try {
 
-      await axios.post(
+      const res = await axios.post(
 
-        "https://saveher.onrender.com/api/contacts",
+        `${API_URL}/api/contacts`,
 
         formData,
 
@@ -91,6 +102,8 @@ const [message, setMessage] =
           }
         }
       );
+
+      setContactMessage(res.data.message);
 
       fetchContacts();
 
@@ -102,6 +115,11 @@ const [message, setMessage] =
     } catch (err) {
 
       console.log(err);
+
+      setContactMessage(
+        err.response?.data?.message ||
+        "❌ Could not add contact"
+      );
     }
   };
 
@@ -111,7 +129,7 @@ const [message, setMessage] =
 
       await axios.delete(
 
-        `https://saveher.onrender.com/api/contacts/${id}`,
+        `${API_URL}/api/contacts/${id}`,
 
         {
           headers: {
@@ -120,11 +138,16 @@ const [message, setMessage] =
         }
       );
 
+      setContactMessage("");
       fetchContacts();
 
     } catch (err) {
 
       console.log(err);
+
+      setContactMessage(
+        "❌ Could not delete contact"
+      );
     }
   };
 const handleSOS = () => {
@@ -133,8 +156,6 @@ const handleSOS = () => {
 
   setLoading(true);
   setMessage("");
-
-  console.log("🚨 SOS button clicked");
 
   navigator.geolocation.getCurrentPosition(
 
@@ -146,16 +167,10 @@ const handleSOS = () => {
       const longitude =
         position.coords.longitude;
 
-      console.log(
-        "📍 Location:",
-        latitude,
-        longitude
-      );
-
       try {
 
         const res = await axios.post(
-          "https://saveher.onrender.com/api/sos",
+          `${API_URL}/api/sos`,
 
           {
             latitude,
@@ -168,18 +183,12 @@ const handleSOS = () => {
               "Content-Type": "application/json"
             },
 
-            timeout: 15000
+            // Render can take up to a minute to wake up
+            timeout: 90000
           }
         );
 
-        console.log(
-          "✅ SOS RESPONSE:",
-          res.data
-        );
-
-        setMessage(
-          "🚨 SOS Sent Successfully"
-        );
+        setMessage(res.data.message);
 
       } catch (err) {
 
@@ -195,7 +204,7 @@ const handleSOS = () => {
 
         setMessage(
           err.response?.data?.message ||
-          "❌ SOS Failed"
+          "❌ Could not confirm your SOS was sent. Call emergency services if you are in danger."
         );
 
       } finally {
@@ -212,7 +221,9 @@ const handleSOS = () => {
       );
 
       setMessage(
-        "❌ Location permission denied"
+        error.code === error.PERMISSION_DENIED
+          ? "❌ SOS not sent: location permission denied"
+          : "❌ SOS not sent: could not get your location. Try again."
       );
 
       setLoading(false);
@@ -324,6 +335,7 @@ SOS alerts, live tracking and emergency assistance are ready.
       formData={formData}
       handleChange={handleChange}
       addContact={addContact}
+      message={contactMessage}
     />
   </div>
 

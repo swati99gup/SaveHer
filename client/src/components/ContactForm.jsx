@@ -1,7 +1,8 @@
 function ContactForm({
   formData,
   handleChange,
-  addContact
+  addContact,
+  message
 }) {
   return (
     <div className="contact-form-box">
@@ -34,6 +35,12 @@ function ContactForm({
       >
         Add Contact
       </button>
+
+      {message && (
+        <p className="contact-empty" role="status">
+          {message}
+        </p>
+      )}
 
     </div>
   );

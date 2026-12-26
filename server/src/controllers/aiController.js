@@ -3,7 +3,13 @@ import Chat from "../models/Chat.js";
 export const getAIResponse = async (req, res) => {
 
   try {
-    const { message } = req.body;
+    const { message } = req.body ?? {};
+
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({
+        error: "Message is required"
+      });
+    }
 
 
     const response = await askAI(message);

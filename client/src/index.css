@@ -645,6 +645,16 @@ body {
   color:var(--secondary);
 }
 
+.auth-text-btn{
+  background:none;
+  border:none;
+  padding:0;
+  color:#ec4899;
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+}
+
 .auth-link a{
   color:#ec4899;
   text-decoration:none;

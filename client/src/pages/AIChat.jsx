@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 
 import axios from "axios";
+import { API_URL } from "../config";
 
 import Navbar
 from "../components/Navbar";
@@ -12,9 +13,24 @@ const [history, setHistory] = useState([]);
   const [reply, setReply] =useState("");
 
   const [loading, setLoading] =useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+
+    axios.get(`${API_URL}/api/ai/history`, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      }
+    })
+      .then((res) => setHistory(res.data))
+      .catch((err) => console.log(err));
+
+  }, []);
+
 const clearChat = () => {
   setMessage("");
   setReply("");
+  setError("");
 };
   const askAI = async () => {
 
@@ -23,11 +39,12 @@ const clearChat = () => {
     try {
 
       setLoading(true);
+      setError("");
+      setReply("");
 const token=localStorage.getItem("token");
-console.log("TOKEN:", token);
       const res = await axios.post(
 
-        "https://saveher.onrender.com/api/ai",
+        `${API_URL}/api/ai`,
 
         { message },
         {
@@ -45,6 +62,11 @@ console.log("TOKEN:", token);
     } catch (err) {
 
       console.log(err);
+
+      setError(
+        err.response?.data?.error ||
+        "Could not reach the AI assistant. Please try again."
+      );
 
     }
 
@@ -105,6 +127,8 @@ console.log("TOKEN:", token);
      Clear
   </button>
 </div>
+        {error && <p role="alert">{error}</p>}
+
         {
 
           reply && (
@@ -195,6 +219,11 @@ textarea: {
   resize: "vertical",
   outline: "none",
   boxShadow: "0 4px 15px rgba(0,0,0,0.25)"
+},
+
+ historyBox: {
+  width: "80%",
+  maxWidth: "600px"
 },
 
  replyBox: {

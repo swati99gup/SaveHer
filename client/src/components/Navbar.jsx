@@ -1,6 +1,7 @@
 import { useNavigate, Link } from "react-router-dom";
 import { useContext, useState } from "react";
 import { ThemeContext } from "../context/ThemeContext";
+import { clearNotificationToken } from "../services/notification";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -10,6 +11,7 @@ function Navbar() {
     useContext(ThemeContext);
 
   const handleLogout = () => {
+    clearNotificationToken();
     localStorage.removeItem("token");
     navigate("/");
   };

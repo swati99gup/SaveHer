@@ -17,7 +17,6 @@ import contactRoutes from "./routes/contact.js";
 const app = express();
 const server = http.createServer(app);
 
-app.use(cors());
 app.use(
   cors({
     origin: ["http://localhost:5173",
@@ -73,18 +72,6 @@ io.on("connection", (socket) => {
   );
 
   socket.on(
-    "send-location",
-
-    (data) => {
-
-      console.log(
-        "Live Location:",
-        data
-      );
-    }
-  );
-
-  socket.on(
     "disconnect",
 
     () => {
@@ -95,9 +82,11 @@ io.on("connection", (socket) => {
     }
   );
 });
-server.listen(5000, () => {
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, () => {
 
   console.log(
-    "Server running on port 5000"
+    `Server running on port ${PORT}`
   );
 });

@@ -1,3 +1,4 @@
+/* global importScripts, firebase */
 importScripts(
   "https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"
 );
@@ -26,21 +27,16 @@ firebase.initializeApp({
     "1:325144050834:web:b196b848d344d284f3ba4b"
 });
 
-const messaging =
-  firebase.messaging();
+// Firebase shows background notifications itself. Showing them here
+// as well would display every alert twice.
+firebase.messaging();
 
-messaging.onBackgroundMessage(
+// Opens the map for alerts shown while the app is open
+self.addEventListener("notificationclick", (event) => {
 
-  (payload) => {
+  const url = event.notification.data?.url;
+  if (!url) return;
 
-    self.registration.showNotification(
-
-      payload.notification.title,
-
-      {
-        body:
-          payload.notification.body
-      }
-    );
-  }
-);
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow(url));
+});

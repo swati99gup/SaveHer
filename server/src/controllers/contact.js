@@ -1,26 +1,45 @@
-import User from "../models/User.js";
+import User, { findUserByEmail } from "../models/User.js";
 
 export const addContact =
 async (req, res) => {
 
   try {
 
-    const { email } = req.body;
+    const { email } = req.body ?? {};
+
+    if (typeof email !== "string" || !email.trim()) {
+
+      return res.status(400).json({
+
+        message:
+          "Contact email is required"
+      });
+    }
 
     // FIND USER
 
     const contactUser =
 
-      await User.findOne({
-        email
-      });
+      await findUserByEmail(email);
 
-    if (!contactUser) {
+    if (
+      !contactUser ||
+      contactUser.emailVerified === false
+    ) {
 
       return res.status(404).json({
 
         message:
-          "User not found"
+          "This person needs to sign up before you can add them"
+      });
+    }
+
+    if (contactUser._id.equals(req.user.id)) {
+
+      return res.status(400).json({
+
+        message:
+          "You can't add yourself as an emergency contact"
       });
     }
 

@@ -1,87 +1,105 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const SAMPLE_MS = 100;
+const FULL_SCALE = 30; // change in acceleration (m/s²) shown as 100%
+const STRONG_LEVEL = 70; // same level the dashboard labels "SOS Ready"
+const SHAKES_NEEDED = 4;
+const SHAKE_WINDOW_MS = 1500;
+const COOLDOWN_MS = 30000;
+
+// iPhones only send motion events after the user taps to allow them
+const needsPermission = () =>
+  typeof window.DeviceMotionEvent?.requestPermission ===
+  "function";
 
 function ShakeDetector({ onShake, onMotionChange }) {
 
+  const [showButton, setShowButton] =
+    useState(needsPermission);
+
+  // Keep the latest callbacks in a ref so that a dashboard
+  // re-render doesn't restart detection and lose the shake count
+  const callbacks = useRef({ onShake, onMotionChange });
+
+  useEffect(() => {
+    callbacks.current = { onShake, onMotionChange };
+  });
+
   useEffect(() => {
 
-    let lastX = 0;
-    let lastY = 0;
-    let lastZ = 0;
+    let last = null;
     let lastTime = 0;
-        let motionCount = 0;
-
-    const threshold = 18;
+    let lastSOS = -Infinity;
+    let shakes = [];
 
     const handleMotion = (event) => {
-      const acceleration =
-        event.accelerationIncludingGravity;
-console.log(event.accelerationIncludingGravity);
-      if (!acceleration) return;
 
-      const currentTime = Date.now();
+      const a = event.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
 
-      if (currentTime - lastTime > 100) {
+      const now = Date.now();
+      if (now - lastTime < SAMPLE_MS) return;
 
-        const diffTime =
-          currentTime - lastTime;
+      const change = last
+        ? Math.hypot(a.x - last.x, a.y - last.y, a.z - last.z)
+        : 0;
 
-        lastTime = currentTime;
+      last = { x: a.x, y: a.y, z: a.z };
+      lastTime = now;
 
-        const x = acceleration.x || 0;
-        const y = acceleration.y || 0;
-        const z = acceleration.z || 0;
+      const level = Math.min(
+        Math.round((change / FULL_SCALE) * 100),
+        100
+      );
 
-        const speed =
-          Math.abs(
-            x + y + z -
-            lastX - lastY - lastZ
-          ) / diffTime * 10000;
+      callbacks.current.onMotionChange?.(level);
 
-        // Motion percentage (0-100)
-       const motionLevel =
-          Math.min(
-            Math.round((speed / threshold) * 100),
-            100
-          );
-console.log("Motion Level:", motionLevel);
-        onMotionChange?.(motionLevel);
+      shakes = shakes.filter(
+        (time) => now - time < SHAKE_WINDOW_MS
+      );
 
-if (motionLevel >= 50) {
-  motionCount++;
-  console.log(
-    "High Motion Count:",
-    motionCount
-  );
-} else {
-  motionCount = 0;
-}
+      if (level >= STRONG_LEVEL) shakes.push(now);
 
-if (motionCount >= 3) {
-  console.log("SOS Triggered 🚨");
-  onShake();
-  motionCount = 0;
-}
-        lastX = x;
-        lastY = y;
-        lastZ = z;
+      if (
+        shakes.length >= SHAKES_NEEDED &&
+        now - lastSOS > COOLDOWN_MS
+      ) {
+        shakes = [];
+        lastSOS = now;
+        callbacks.current.onShake();
       }
     };
 
-    window.addEventListener(
-      "devicemotion",
-      handleMotion
-    );
+    window.addEventListener("devicemotion", handleMotion);
 
-    return () => {
-      window.removeEventListener(
-        "devicemotion",
-        handleMotion
-      );
-    };
+    return () =>
+      window.removeEventListener("devicemotion", handleMotion);
 
-  }, [onShake, onMotionChange]);
+  }, []);
 
-  return null;
+  const allowMotion = async () => {
+
+    try {
+      const result =
+        await window.DeviceMotionEvent.requestPermission();
+
+      if (result === "granted") setShowButton(false);
+
+    } catch (err) {
+      console.error("Motion permission error:", err);
+    }
+  };
+
+  if (!showButton) return null;
+
+  return (
+    <button
+      onClick={allowMotion}
+      className="contact-submit-btn"
+    >
+      Enable shake detection
+    </button>
+  );
 }
 
 export default ShakeDetector;

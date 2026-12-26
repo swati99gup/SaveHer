@@ -1,16 +1,22 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
+import { API_URL } from "../config";
+import { Link } from "react-router-dom";
+import VerifyEmailForm from "../components/VerifyEmailForm";
 
 function Signup() {
-
-  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: ""
   });
+
+  const [verifying, setVerifying] =
+    useState(false);
+
+  const [loading, setLoading] =
+    useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -29,23 +35,35 @@ if (
   alert("Please fill all fields");
   return;
 }
- console.log("Form Data:", formData);
+    setLoading(true);
+
     try {
 
       await axios.post(
-        "https://saveher.onrender.com/api/auth/signup",
+        `${API_URL}/api/auth/signup`,
         formData
       );
 
-      alert("Signup successful");
-
-      navigate("/");
+      setVerifying(true);
 
     } catch (err) {
       console.log(err);
-      alert("Signup failed");
+      alert(
+        err.response?.data?.message || "Signup failed"
+      );
+    } finally {
+      setLoading(false);
     }
   };
+
+if (verifying) {
+  return (
+    <VerifyEmailForm
+      email={formData.email}
+      password={formData.password}
+    />
+  );
+}
 
 return (
   <div className="auth-page">
@@ -88,7 +106,8 @@ return (
       <input
         type="password"
         name="password"
-        placeholder="Password"
+        placeholder="Password (at least 8 characters)"
+        minLength={8}
         value={formData.password}
         onChange={handleChange}
         className="auth-input"
@@ -96,13 +115,14 @@ return (
 
       <button
         type="submit"
+        disabled={loading}
         className="auth-btn"
       >
-        Signup
+        {loading ? "Please wait..." : "Signup"}
       </button>
 
       <p className="auth-link">
-        Already have an account?
+        Already have an account?{" "}
 
         <Link to="/">
           Login

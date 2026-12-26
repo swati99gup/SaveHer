@@ -1,18 +1,20 @@
 import { useState } from "react";
 import axios from "axios";
+import { API_URL } from "../config";
 import { useNavigate, Link } from "react-router-dom";
+import VerifyEmailForm from "../components/VerifyEmailForm";
 
 function Login() {
 
   const navigate = useNavigate();
 
-  const [showPassword, setShowPassword] =
-    useState(false);
-
   const [formData, setFormData] = useState({
     email: "",
     password: ""
   });
+
+  const [verifying, setVerifying] =
+    useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -28,7 +30,7 @@ function Login() {
     try {
 
       const res = await axios.post(
-        "https://saveher.onrender.com/api/auth/login",
+        `${API_URL}/api/auth/login`,
         formData
       );
 
@@ -41,11 +43,27 @@ function Login() {
 
     } catch (err) {
 
+      if (err.response?.data?.needsVerification) {
+        setVerifying(true);
+        return;
+      }
+
       console.log(err);
 
-      alert("Login failed");
+      alert(
+        err.response?.data?.message || "Login failed"
+      );
     }
   };
+if (verifying) {
+  return (
+    <VerifyEmailForm
+      email={formData.email}
+      password={formData.password}
+    />
+  );
+}
+
 return (
   <div className="auth-page">
 
@@ -77,11 +95,7 @@ return (
       <div className="password-wrapper">
 
         <input
-          type={
-            showPassword
-              ? "text"
-              : "password"
-          }
+          type="password"
           name="password"
           placeholder="Password"
           onChange={handleChange}
@@ -98,8 +112,14 @@ return (
       </button>
 
       <p className="auth-link">
+        <Link to="/forgot-password">
+          Forgot password?
+        </Link>
+      </p>
 
-        No account?
+      <p className="auth-link">
+
+        No account?{" "}
 
         <Link to="/signup">
           Signup
@@ -112,48 +132,5 @@ return (
   </div>
 );
 }
-
-const styles = {
-
-  container: {
-    height: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    background: "#121212"
-  },
-
-  form: {
-    width: "320px",
-    padding: "25px",
-    background: "#1e1e1e",
-    borderRadius: "12px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "15px",
-    boxShadow: "0 0 15px rgba(0,0,0,0.5)"
-  },
-
-  input: {
-    padding: "12px",
-    border: "1px solid #555",
-    borderRadius: "6px",
-    background: "#2b2b2b",
-    color: "white",
-    outline: "none"
-  },
-
-  button: {
-    padding: "12px",
-    background: "#ff8fc7",
-    color: "white",
-    border: "none",
-    cursor: "pointer",
-    borderRadius: "8px",
-    transition: "0.2s ease",
-    fontWeight: "bold",
-    fontSize: "16px"
-  }
-};
 
 export default Login;

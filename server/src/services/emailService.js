@@ -11,33 +11,81 @@ const apiKey =
 
 apiKey.apiKey = process.env.BREVO_API_KEY;
 
+const escapeHtml = (text) =>
+  String(text).replace(
+    /[&<>"']/g,
+    (char) => `&#${char.charCodeAt(0)};`
+  );
 
-export const sendSOSMail = async (
+const sendMail = async (toEmail, subject, htmlContent) => {
+  const email = new SibApiV3Sdk.SendSmtpEmail();
+
+  email.subject = subject;
+  email.htmlContent = htmlContent;
+  email.sender = {
+    name: "SaveHer",
+    email: "swatigupta060605@gmail.com"
+  };
+  email.to = [{ email: toEmail }];
+
+  try {
+    await apiInstance.sendTransacEmail(email);
+  } catch (err) {
+    // Don't log the whole error: it can contain the API key
+    console.error(
+      "Failed to send email:",
+      err.message,
+      err.response?.text ?? ""
+    );
+
+    throw err;
+  }
+};
+
+export const sendCodeMail = (toEmail, code, purpose) => {
+  const action =
+    purpose === "reset"
+      ? "reset your password"
+      : "verify your email";
+
+  return sendMail(
+    toEmail,
+    `Your SaveHer code to ${action}`,
+    `
+      <p>Use this code to ${action}:</p>
+
+      <h1>${code}</h1>
+
+      <p>
+        It works for 10 minutes. Don't share it with anyone.
+        If you didn't ask for it, ignore this email.
+      </p>
+    `
+  );
+};
+
+export const sendSOSMail = (
   toEmail,
   userName,
   latitude,
   longitude
 ) => {
-  try {
+  const locationLink =
+    `https://maps.google.com/?q=${latitude},${longitude}`;
 
-    const locationLink =
-      `https://maps.google.com/?q=${latitude},${longitude}`;
-
-    const email = new SibApiV3Sdk.SendSmtpEmail();
-
-    email.subject =
-      "🚨 SOS EMERGENCY ALERT";
-
-    email.htmlContent = `
+  return sendMail(
+    toEmail,
+    "🚨 SOS EMERGENCY ALERT",
+    `
       <h2>🚨 EMERGENCY ALERT 🚨</h2>
 
       <p>
-        <strong>${userName}</strong>
+        <strong>${escapeHtml(userName)}</strong>
         may be in danger.
       </p>
 
       <p>
-        <strong>Live Location:</strong>
+        <strong>Location when SOS was sent:</strong>
       </p>
 
       <a href="${locationLink}">
@@ -49,36 +97,6 @@ export const sendSOSMail = async (
       <p>
         Please contact immediately.
       </p>
-    `;
-
-    email.sender = {
-      name: "SaveHer",
-      email: "swatigupta060605@gmail.com"
-    };
-
-    email.to = [
-      {
-        email: toEmail
-      }
-    ];
-
-    const result =
-      await apiInstance.sendTransacEmail(
-        email
-      );
-
-    console.log(
-      "Email Sent:",
-      result.body
-    );
-
-  } catch (err) {
-
-    console.error(
-      "Failed to send email:",
-      err
-    );
-
-    throw err;
-  }
+    `
+  );
 };

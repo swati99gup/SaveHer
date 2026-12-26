@@ -1,132 +1,76 @@
-import {getToken} from "firebase/messaging";
-import {
-  onMessage
-}
-from "firebase/messaging";
-import { messaging }
-from "../firebase";
+import { getToken, onMessage } from "firebase/messaging";
+import { messaging } from "../firebase";
+import { API_URL } from "../config";
 
-export const requestPermission =
-async () => {
+const saveToken = async (token) => {
 
-  try {
-
-    console.log(
-      "Requesting Permission..."
-    );
-
-    const permission =
-
-      await Notification.requestPermission();
-
-    if (
-      permission !== "granted"
-    ) {
-
-      console.log(
-        "Permission Denied"
-      );
-
-      return;
+  const res = await fetch(
+    `${API_URL}/api/fcm/save-token`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      },
+      body: JSON.stringify({ token }),
+      keepalive: true
     }
+  );
 
-    console.log(
-      "Permission Granted"
-    );
-
-    const registration =
-
-      await navigator.serviceWorker.register(
-        "/firebase-messaging-sw.js"
-      );
-
-    // WAIT FOR ACTIVE SERVICE WORKER
-
-    await navigator.serviceWorker.ready;
-
-    console.log(
-      "Service Worker Active"
-    );
-
-    const token =
-
-      await getToken(
-
-        messaging,
-
-        {
-
-          vapidKey:
-            "BOfKbiv4YoGpvvKMOg0lPjc58Wx404EIgmv1Meab5_sm70TepRcMNK9cf9k8x12n3MPtEllG7n6FmB-Uk0w6ccM",
-
-          serviceWorkerRegistration:
-            registration
-        }
-      );
-
-    console.log(
-      "FCM TOKEN:",
-      token
-    );
-const authToken =
-  localStorage.getItem("token");
-
-await fetch(
-
-  "https://saveher.onrender.com/api/fcm/save-token",
-
-  {
-
-    method: "POST",
-
-    headers: {
-
-      "Content-Type":
-        "application/json",
-
-      Authorization:
-        authToken
-    },
-
-    body: JSON.stringify({
-
-      token
-    })
-  }
-);
-    return token;
-
-  } catch (err) {
-
-    console.log(
-      "FCM ERROR:",
-      err
-    );
+  if (!res.ok) {
+    throw new Error(`Saving FCM token failed: ${res.status}`);
   }
 };
 
-onMessage(
+export const requestPermission = async () => {
 
-  messaging,
+  try {
 
-  (payload) => {
+    const permission =
+      await Notification.requestPermission();
 
-    console.log(
-      "Foreground Message:",
-      payload
+    if (permission !== "granted") return;
+
+    await navigator.serviceWorker.register(
+      "/firebase-messaging-sw.js"
     );
 
-    new Notification(
+    // Wait until the service worker is active
+    const registration =
+      await navigator.serviceWorker.ready;
 
-      payload.notification.title,
+    const token = await getToken(messaging, {
+      vapidKey:
+        "BOfKbiv4YoGpvvKMOg0lPjc58Wx404EIgmv1Meab5_sm70TepRcMNK9cf9k8x12n3MPtEllG7n6FmB-Uk0w6ccM",
+      serviceWorkerRegistration: registration
+    });
 
-      {
-        body:
-          payload.notification.body
-      }
-    );
-    console.log(
-      "Notification popup created"
-    );
+    await saveToken(token);
+
+  } catch (err) {
+
+    console.error("FCM ERROR:", err);
   }
-);
+};
+
+// Stops this device receiving alerts for the account being logged out
+export const clearNotificationToken = () =>
+  saveToken(null).catch((err) =>
+    console.error("FCM ERROR:", err)
+  );
+
+// `new Notification()` throws in Chrome on Android,
+// so foreground alerts go through the service worker
+onMessage(messaging, async (payload) => {
+
+  const registration =
+    await navigator.serviceWorker.ready;
+
+  registration.showNotification(
+    payload.notification.title,
+    {
+      body: payload.notification.body,
+      data: { url: payload.fcmOptions?.link }
+    }
+  );
+});

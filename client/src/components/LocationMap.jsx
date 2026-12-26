@@ -6,10 +6,25 @@ import {
   Popup
 
 } from "react-leaflet";
+import L from "leaflet";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import socket from "../services/socket";
 import { useEffect, useState } from "react";
 
+// Leaflet can't find its own marker images after Vite bundles them
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconUrl: markerIcon,
+  iconRetinaUrl: markerIcon2x,
+  shadowUrl: markerShadow
+});
+
 function LocationMap() {
+
+  const [error, setError] =
+    useState("");
 
   const [position, setPosition] =
     useState(null);
@@ -42,6 +57,15 @@ function LocationMap() {
               pos.coords.longitude
           }
         );
+      },
+
+      (err) => {
+
+        setError(
+          err.code === err.PERMISSION_DENIED
+            ? "Allow location access to see the map"
+            : "Could not get your location"
+        );
       }
     );
 
@@ -58,7 +82,7 @@ function LocationMap() {
 
   if (!position) {
 
-    return <h3>Loading Map...</h3>;
+    return <h3>{error || "Loading Map..."}</h3>;
   }
 
   return (
